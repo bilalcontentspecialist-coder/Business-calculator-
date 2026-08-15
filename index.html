@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>ProfitLens — Business Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0A101E;
+    --bg-glow: radial-gradient(ellipse 75% 45% at 15% -8%, rgba(34,197,94,0.14), transparent),
+               radial-gradient(ellipse 60% 40% at 100% 100%, rgba(245,165,36,0.10), transparent);
+    --panel:#111A2E;
+    --panel-2:#182238;
+    --panel-3:#1E2A45;
+    --line: rgba(232,236,243,0.09);
+    --emerald:#22C55E;
+    --emerald-soft: rgba(34,197,94,0.14);
+    --red:#F87171;
+    --red-soft: rgba(248,113,113,0.14);
+    --amber:#F5A524;
+    --amber-soft: rgba(245,165,36,0.14);
+    --blue:#5B8DEF;
+    --blue-soft: rgba(91,141,239,0.14);
+    --text:#E8ECF3;
+    --muted:#8A93A8;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0; padding:0;}
+  body{
+    background:var(--bg); background-image:var(--bg-glow);
+    color:var(--text); font-family:'Inter',sans-serif; min-height:100vh; padding-bottom:50px;
+  }
+  ::selection{ background:var(--emerald); color:#0A101E; }
+  .num{ font-family:'IBM Plex Mono',monospace; font-variant-numeric:tabular-nums; }
+
+  .wrap{ max-width:680px; margin:0 auto; padding:28px 16px 0; }
+
+  /* Header */
+  header{ text-align:center; margin-bottom:24px; }
+  .logo-mark{
+    width:54px; height:54px; margin:0 auto 16px; border-radius:15px;
+    background:linear-gradient(135deg, var(--emerald), #16A34A);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Sora',sans-serif; font-size:1.5rem; font-weight:800; color:#0A101E;
+    box-shadow:0 10px 26px -8px rgba(34,197,94,.5), inset 0 1px 0 rgba(255,255,255,.25);
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace; font-size:.68rem; letter-spacing:.15em; text-transform:uppercase;
+    color:var(--muted); margin-bottom:10px;
+  }
+  .eyebrow .dot{ display:inline-block; width:6px; height:6px; border-radius:50%; background:var(--emerald); margin-right:7px; vertical-align:middle; box-shadow:0 0 8px rgba(34,197,94,.7); }
+  h1{
+    font-family:'Sora',sans-serif; font-weight:800; font-size:2.1rem; margin:0 0 8px; letter-spacing:-.01em;
+    background:linear-gradient(100deg, var(--emerald), var(--text) 60%, var(--amber));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .tagline{ color:var(--muted); font-size:.9rem; line-height:1.5; }
+  .gift-note{
+    margin-top:14px; display:inline-block; font-family:'IBM Plex Mono',monospace; font-size:.7rem;
+    color:var(--emerald); border:1px solid rgba(34,197,94,.35); background:var(--emerald-soft);
+    padding:7px 16px; border-radius:100px; box-shadow:0 4px 14px -4px rgba(34,197,94,.25);
+  }
+
+  /* Section cards */
+  .section{
+    background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:18px 16px;
+    margin-bottom:16px; box-shadow:0 16px 40px -20px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.03);
+  }
+  .section-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+  .section-title{ font-family:'Sora',sans-serif; font-weight:700; font-size:1rem; display:flex; align-items:center; gap:8px; }
+  .section-sub{ color:var(--muted); font-size:.78rem; margin-top:2px; }
+  .section-total{ font-family:'IBM Plex Mono',monospace; font-weight:600; font-size:1.05rem; }
+
+  /* Row list */
+  .row-list{ display:flex; flex-direction:column; gap:8px; margin-bottom:10px; }
+  .row-item{
+    display:flex; gap:8px; align-items:center; background:var(--panel-2); border:1px solid var(--line);
+    border-radius:12px; padding:8px 10px;
+  }
+  .row-item input[type=text]{
+    flex:1.3; background:transparent; border:none; color:var(--text); font-size:.86rem; padding:6px 4px; min-width:0;
+    font-family:'Inter',sans-serif;
+  }
+  .row-item input[type=text]:focus{ outline:none; }
+  .row-item .amt-wrap{ display:flex; align-items:center; flex:1; background:var(--panel-3); border-radius:8px; padding:2px 8px; }
+  .row-item .amt-wrap span{ color:var(--muted); font-size:.8rem; margin-right:2px; }
+  .row-item input[type=number]{
+    width:100%; background:transparent; border:none; color:var(--text); font-size:.86rem; padding:6px 2px;
+    font-family:'IBM Plex Mono',monospace; -moz-appearance:textfield;
+  }
+  .row-item input[type=number]:focus{ outline:none; }
+  .row-item input[type=number]::-webkit-outer-spin-button, .row-item input[type=number]::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+  .row-item .del-btn{
+    background:none; border:none; color:var(--muted); cursor:pointer; font-size:1rem; padding:4px 6px; flex-shrink:0; opacity:.6;
+  }
+  .row-item .del-btn:hover{ opacity:1; color:var(--red); }
+
+  .add-row-btn{
+    width:100%; padding:10px; border-radius:10px; border:1px dashed var(--line); background:transparent;
+    color:var(--muted); font-family:'Inter',sans-serif; font-size:.82rem; cursor:pointer; transition:all .15s ease;
+  }
+  .add-row-btn:hover{ border-color:rgba(232,236,243,.3); color:var(--text); }
+
+  .empty-row-hint{ color:var(--muted); font-size:.78rem; text-align:center; padding:10px 0; font-style:italic; }
+
+  /* Color variants for section headers */
+  .section.revenue .section-total{ color:var(--emerald); }
+  .section.costs .section-total{ color:var(--red); }
+  .section.income .section-total{ color:var(--blue); }
+
+  /* Summary Dashboard */
+  .dashboard{
+    background:linear-gradient(155deg, var(--panel-3), var(--panel));
+    border:1px solid var(--line); border-radius:20px; padding:22px 18px; margin-bottom:16px;
+    box-shadow:0 20px 50px -22px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.04);
+  }
+  .dash-title{ font-family:'Sora',sans-serif; font-weight:700; font-size:1rem; margin-bottom:16px; display:flex; align-items:center; gap:8px; }
+  .dash-grid{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:16px; }
+  .dash-card{
+    background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px;
+  }
+  .dash-card .label{ font-size:.7rem; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; margin-bottom:6px; font-family:'IBM Plex Mono',monospace; }
+  .dash-card .value{ font-family:'IBM Plex Mono',monospace; font-weight:600; font-size:1.35rem; }
+  .dash-card.profit .value.positive{ color:var(--emerald); }
+  .dash-card.profit .value.negative{ color:var(--red); }
+  .dash-card .value.revenue{ color:var(--emerald); }
+  .dash-card .value.cost{ color:var(--red); }
+  .dash-card .value.neutral{ color:var(--amber); }
+
+  .bar-wrap{ margin-top:4px; }
+  .bar-track{ height:10px; border-radius:100px; background:var(--red-soft); overflow:hidden; display:flex; }
+  .bar-fill{ height:100%; background:linear-gradient(90deg, var(--emerald), #16A34A); border-radius:100px 0 0 100px; transition:width .3s ease; }
+  .bar-labels{ display:flex; justify-content:space-between; margin-top:6px; font-size:.72rem; color:var(--muted); font-family:'IBM Plex Mono',monospace; }
+
+  .team-payout-note{
+    margin-top:14px; background:var(--amber-soft); border:1px solid rgba(245,165,36,.3); border-radius:12px;
+    padding:12px 14px; font-size:.82rem; line-height:1.5;
+  }
+  .team-payout-note b{ color:var(--amber); }
+
+  /* Fair Pricing Calculator */
+  .pricing-section{
+    background:linear-gradient(155deg, rgba(245,165,36,.08), var(--panel));
+    border:1px solid rgba(245,165,36,.25);
+  }
+  .field-group{ margin-bottom:12px; }
+
+  .example-btn{
+    width:100%; padding:11px; border-radius:12px; border:1px dashed rgba(245,165,36,.4); cursor:pointer;
+    background:var(--amber-soft); color:var(--amber); font-family:'Inter',sans-serif; font-weight:600; font-size:.82rem;
+    margin-bottom:14px; transition:all .15s ease;
+  }
+  .example-btn:active{ transform:scale(.98); }
+  .example-box{
+    display:none; background:var(--panel-2); border:1px solid rgba(245,165,36,.3); border-radius:12px;
+    padding:14px; margin-bottom:16px; font-size:.82rem; line-height:1.7;
+  }
+  .example-box.show{ display:block; animation:riseIn2 .3s ease; }
+  @keyframes riseIn2{ from{opacity:0; transform:translateY(-6px);} to{opacity:1; transform:translateY(0);} }
+  .example-box .ex-title{ font-weight:700; color:var(--amber); margin-bottom:6px; font-family:'Sora',sans-serif; font-size:.85rem; }
+  .example-box .ex-line{ color:var(--text); }
+  .example-box .ex-formula{ font-family:'IBM Plex Mono',monospace; font-size:.76rem; color:var(--muted); margin-top:4px; }
+  .field-label{ font-size:.78rem; color:var(--muted); margin-bottom:6px; display:block; }
+  .field-input-wrap{
+    display:flex; align-items:center; background:var(--panel-2); border:1px solid var(--line); border-radius:10px; padding:2px 12px;
+  }
+  .field-input-wrap span{ color:var(--muted); font-size:.85rem; margin-right:4px; }
+  .field-input-wrap input{
+    flex:1; background:transparent; border:none; color:var(--text); font-size:.92rem; padding:10px 2px;
+    font-family:'IBM Plex Mono',monospace; -moz-appearance:textfield;
+  }
+  .field-input-wrap input:focus{ outline:none; }
+  .field-input-wrap input::-webkit-outer-spin-button, .field-input-wrap input::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+
+  .margin-slider-wrap{ display:flex; align-items:center; gap:12px; }
+  .margin-slider-wrap input[type=range]{ flex:1; accent-color:var(--amber); }
+  .margin-value{ font-family:'IBM Plex Mono',monospace; font-weight:600; color:var(--amber); min-width:44px; text-align:right; }
+
+  .pricing-result{
+    margin-top:16px; background:var(--panel-2); border:1px solid rgba(245,165,36,.3); border-radius:14px; padding:16px;
+  }
+  .pr-row{ display:flex; justify-content:space-between; font-size:.82rem; padding:6px 0; color:var(--muted); }
+  .pr-row.total{ border-top:1px solid var(--line); margin-top:6px; padding-top:12px; font-size:1rem; color:var(--text); }
+  .pr-row .val{ font-family:'IBM Plex Mono',monospace; }
+  .pr-final{
+    margin-top:12px; text-align:center; background:var(--amber-soft); border-radius:12px; padding:14px;
+  }
+  .pr-final .lbl{ font-size:.72rem; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; margin-bottom:4px; font-family:'IBM Plex Mono',monospace; }
+  .pr-final .amt{ font-family:'Sora',sans-serif; font-weight:800; font-size:1.8rem; color:var(--amber); }
+  .pr-final .sub{ font-size:.76rem; color:var(--muted); margin-top:4px; }
+
+  footer{ text-align:center; margin-top:24px; color:var(--muted); font-size:.72rem; font-family:'IBM Plex Mono',monospace; }
+  footer .heart{ color:var(--emerald); }
+
+  .reset-link{
+    display:block; text-align:center; margin-top:18px; color:var(--muted); font-size:.76rem;
+    background:none; border:none; cursor:pointer; text-decoration:underline; font-family:'Inter',sans-serif; width:100%;
+  }
+  .calc-now-btn{
+    width:100%; padding:15px; border-radius:14px; border:none; cursor:pointer; margin-bottom:16px;
+    background:linear-gradient(100deg, var(--emerald), #16A34A); color:#06210F; font-weight:800; font-size:.98rem;
+    font-family:'Sora',sans-serif; box-shadow:0 10px 28px -10px rgba(34,197,94,.55); transition:transform .15s ease;
+  }
+  .calc-now-btn:active{ transform:scale(.97); }
+  .calc-now-btn.flash{ animation:calcFlash .5s ease; }
+  @keyframes calcFlash{ 0%{ box-shadow:0 0 0 0 rgba(34,197,94,.6);} 100%{ box-shadow:0 0 0 16px rgba(34,197,94,0);} }
+
+  @media (max-width:420px){
+    h1{ font-size:1.75rem; }
+    .dash-grid{ grid-template-columns:1fr 1fr; }
+    .dash-card .value{ font-size:1.1rem; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="logo-mark">₹</div>
+    <div class="eyebrow"><span class="dot"></span>BUSINESS CALCULATOR</div>
+    <h1>ProfitLens</h1>
+    <p class="tagline">Apna poora business — clients, costs, profit, sab ek jagah.<br>Aur ek click mein fair client pricing bhi.</p>
+    <span class="gift-note">🎁 Ek chhota sa gift — sirf tumhare liye</span>
+  </header>
+
+  <!-- CLIENTS / REVENUE -->
+  <div class="section revenue">
+    <div class="section-head">
+      <div>
+        <div class="section-title">💼 Clients (Monthly Revenue)</div>
+        <div class="section-sub">Har client ka naam aur uska monthly package price</div>
+      </div>
+      <div class="section-total num" id="clientsTotal">₹0</div>
+    </div>
+    <div class="row-list" id="clientsList"></div>
+    <button class="add-row-btn" onclick="addRow('clients')">+ Add Client</button>
+  </div>
+
+  <!-- EXTRA INCOME -->
+  <div class="section income">
+    <div class="section-head">
+      <div>
+        <div class="section-title">🔗 Affiliate &amp; Product Income</div>
+        <div class="section-sub">Affiliate links, digital products, courses — extra kamai</div>
+      </div>
+      <div class="section-total num" id="incomeTotal">₹0</div>
+    </div>
+    <div class="row-list" id="incomeList"></div>
+    <button class="add-row-btn" onclick="addRow('income')">+ Add Income Source</button>
+  </div>
+
+  <!-- COSTS -->
+  <div class="section costs">
+    <div class="section-head">
+      <div>
+        <div class="section-title">📉 Costs (Team + Tools + Expenses)</div>
+        <div class="section-sub">Freelancers, editors, tools, subscriptions — sab kharche</div>
+      </div>
+      <div class="section-total num" id="costsTotal">₹0</div>
+    </div>
+    <div class="row-list" id="costsList"></div>
+    <button class="add-row-btn" onclick="addRow('costs')">+ Add Cost / Team Member</button>
+  </div>
+
+  <button class="calc-now-btn" onclick="calculateNow()">🔄 Calculate Karo</button>
+
+  <!-- DASHBOARD -->
+  <div class="dashboard">
+    <div class="dash-title">📊 Monthly Summary</div>
+    <div class="dash-grid">
+      <div class="dash-card">
+        <div class="label">Total Revenue</div>
+        <div class="value revenue num" id="dashRevenue">₹0</div>
+      </div>
+      <div class="dash-card">
+        <div class="label">Total Costs</div>
+        <div class="value cost num" id="dashCosts">₹0</div>
+      </div>
+      <div class="dash-card profit">
+        <div class="label">Net Profit</div>
+        <div class="value positive num" id="dashProfit">₹0</div>
+      </div>
+      <div class="dash-card">
+        <div class="label">Profit Margin</div>
+        <div class="value neutral num" id="dashMargin">0%</div>
+      </div>
+    </div>
+    <div class="bar-wrap">
+      <div class="bar-track"><div class="bar-fill" id="barFill" style="width:0%"></div></div>
+      <div class="bar-labels">
+        <span>Costs</span>
+        <span id="clientCountLabel">0 active clients</span>
+        <span>Profit</span>
+      </div>
+    </div>
+    <div class="team-payout-note" id="teamNote">
+      💡 <b>Naye teammate ke liye budget:</b> Add karo clients aur costs upar, phir yahan dikhega ki tum kitna kisi ko monthly de sakte ho — bina apna profit khoye.
+    </div>
+  </div>
+
+  <!-- FAIR PRICING CALCULATOR -->
+  <div class="section pricing-section">
+    <div class="section-head">
+      <div>
+        <div class="section-title">🎯 Fair Client Pricing Calculator</div>
+        <div class="section-sub">Naya project/client — kitna charge karna sahi rahega?</div>
+      </div>
+    </div>
+
+    <button class="example-btn" onclick="loadExample()">📘 Example Try Karo (Dekho Kaise Kaam Karta Hai)</button>
+    <div class="example-box" id="exampleBox">
+      <div class="ex-title">💡 Ye Example Load Hua:</div>
+      <div class="ex-line">Editor ko diya: <b class="num">₹4,000</b></div>
+      <div class="ex-line">Tools cost: <b class="num">₹500</b></div>
+      <div class="ex-line">Profit margin rakha: <b class="num">55%</b></div>
+      <div class="ex-formula">Formula: Price = Total Cost ÷ (1 − Margin%)</div>
+      <div class="ex-formula">= ₹4,500 ÷ (1 − 0.55) = ₹4,500 ÷ 0.45 = <b class="num">₹10,000</b></div>
+      <div class="ex-line" style="margin-top:6px; color:var(--emerald);">Matlab: ₹4,500 kharcha karke, ₹10,000 charge karo → ₹5,500 (55%) tumhara clean profit.</div>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">Teammate/Designer ko is project ke liye kitna doge?</label>
+      <div class="field-input-wrap"><span>₹</span><input type="number" id="pTeammate" placeholder="0" min="0" oninput="calcPricing()"></div>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">Tumhara khud ka time/effort (₹ mein value)</label>
+      <div class="field-input-wrap"><span>₹</span><input type="number" id="pOwnTime" placeholder="0" min="0" oninput="calcPricing()"></div>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">Tools/software cost (is project ke liye)</label>
+      <div class="field-input-wrap"><span>₹</span><input type="number" id="pTools" placeholder="0" min="0" oninput="calcPricing()"></div>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">Tumhara profit margin kitna chahiye?</label>
+      <div class="margin-slider-wrap">
+        <input type="range" id="pMargin" min="0" max="70" value="30" oninput="calcPricing()">
+        <span class="margin-value num" id="pMarginVal">30%</span>
+      </div>
+    </div>
+
+    <div class="pricing-result">
+      <div class="pr-row"><span>Total Cost</span><span class="val num" id="prCost">₹0</span></div>
+      <div class="pr-row"><span>Your Profit</span><span class="val num" id="prProfit">₹0</span></div>
+      <div class="pr-row total"><span>Suggested Client Price</span><span class="val num" id="prTotal">₹0</span></div>
+      <div class="pr-final">
+        <div class="lbl">Ye Price Charge Karo</div>
+        <div class="amt num" id="prFinal">₹0</div>
+        <div class="sub">Na overcharge, na loss — ekdum fair price</div>
+      </div>
+    </div>
+  </div>
+
+  <button class="reset-link" onclick="resetAll()">🗑️ Sab Data Reset Karo</button>
+
+  <footer>Built with <span class="heart">♥</span> for Bilal — Content Creator &amp; SMM Specialist</footer>
+</div>
+
+<script>
+const STORE_KEY = 'profitlens-data';
+let DATA = { clients:[], income:[], costs:[] };
+
+function safeGet(key){ try{ return localStorage.getItem(key); }catch(e){ return null; } }
+function safeSet(key,val){ try{ localStorage.setItem(key,val); return true; }catch(e){ return false; } }
+
+function loadData(){
+  const saved = safeGet(STORE_KEY);
+  if(saved){
+    try{ DATA = JSON.parse(saved); }catch(e){ DATA = { clients:[], income:[], costs:[] }; }
+  }
+  if(!DATA.clients) DATA.clients=[];
+  if(!DATA.income) DATA.income=[];
+  if(!DATA.costs) DATA.costs=[];
+}
+function saveData(){ safeSet(STORE_KEY, JSON.stringify(DATA)); }
+
+function fmtMoney(n){
+  n = Math.round(n);
+  const neg = n < 0;
+  n = Math.abs(n);
+  const str = n.toLocaleString('en-IN');
+  return (neg?'-':'') + '₹' + str;
+}
+
+let idCounter = 1;
+function newId(){ return 'r' + (idCounter++) + '_' + Date.now(); }
+
+function addRow(type, item){
+  const row = item || { id:newId(), name:'', amount:0 };
+  if(!item) row.id = newId();
+  DATA[type].push(row);
+  saveData();
+  renderRows(type);
+  renderDashboard();
+}
+
+function removeRow(type, id){
+  DATA[type] = DATA[type].filter(r => r.id !== id);
+  saveData();
+  renderRows(type);
+  renderDashboard();
+}
+
+function toEnglishNumber(str){
+  if(str === null || str === undefined) return '';
+  const devanagariMap = {'०':'0','१':'1','२':'2','३':'3','४':'4','५':'5','६':'6','७':'7','८':'8','९':'9'};
+  return String(str).split('').map(ch => devanagariMap[ch] !== undefined ? devanagariMap[ch] : ch).join('');
+}
+function parseAmount(value){
+  const cleaned = toEnglishNumber(value).replace(/[^0-9.]/g, '');
+  const parsed = parseFloat(cleaned);
+  return isNaN(parsed) ? 0 : parsed;
+}
+
+function updateRow(type, id, field, value){
+  const row = DATA[type].find(r => r.id === id);
+  if(row){
+    row[field] = field === 'amount' ? parseAmount(value) : value;
+    saveData();
+    renderDashboard();
+  }
+}
+
+const rowConfig = {
+  clients: { listId:'clientsList', namePh:'Client name (e.g. RK Fashion)' },
+  income: { listId:'incomeList', namePh:'Source (e.g. Amazon Affiliate)' },
+  costs: { listId:'costsList', namePh:'Item (e.g. Editor salary, Canva Pro)' }
+};
+
+function renderRows(type){
+  const cfg = rowConfig[type];
+  const list = document.getElementById(cfg.listId);
+  list.innerHTML = '';
+  if(!DATA[type].length){
+    list.innerHTML = '<div class="empty-row-hint">Abhi kuch add nahi kiya — "+ Add" dabao</div>';
+    return;
+  }
+  DATA[type].forEach(row => {
+    const el = document.createElement('div');
+    el.className = 'row-item';
+    el.innerHTML = `
+      <input type="text" placeholder="${cfg.namePh}" value="${row.name.replace(/"/g,'&quot;')}">
+      <div class="amt-wrap"><span>₹</span><input type="number" placeholder="0" min="0" value="${row.amount || ''}"></div>
+      <button class="del-btn">✕</button>
+    `;
+    const nameInput = el.querySelector('input[type=text]');
+    const amtInput = el.querySelector('input[type=number]');
+    const delBtn = el.querySelector('.del-btn');
+    nameInput.addEventListener('input', () => updateRow(type, row.id, 'name', nameInput.value));
+    amtInput.addEventListener('input', () => updateRow(type, row.id, 'amount', amtInput.value));
+    delBtn.addEventListener('click', () => removeRow(type, row.id));
+    list.appendChild(el);
+  });
+}
+
+function sumType(type){
+  return DATA[type].reduce((sum, r) => sum + (parseFloat(r.amount)||0), 0);
+}
+
+function renderDashboard(){
+  const clientsTotal = sumType('clients');
+  const incomeTotal = sumType('income');
+  const costsTotal = sumType('costs');
+  const totalRevenue = clientsTotal + incomeTotal;
+  const netProfit = totalRevenue - costsTotal;
+  const margin = totalRevenue > 0 ? (netProfit/totalRevenue*100) : 0;
+
+  document.getElementById('clientsTotal').textContent = fmtMoney(clientsTotal);
+  document.getElementById('incomeTotal').textContent = fmtMoney(incomeTotal);
+  document.getElementById('costsTotal').textContent = fmtMoney(costsTotal);
+
+  document.getElementById('dashRevenue').textContent = fmtMoney(totalRevenue);
+  document.getElementById('dashCosts').textContent = fmtMoney(costsTotal);
+
+  const profitEl = document.getElementById('dashProfit');
+  profitEl.textContent = fmtMoney(netProfit);
+  profitEl.classList.remove('positive','negative');
+  profitEl.classList.add(netProfit >= 0 ? 'positive' : 'negative');
+
+  document.getElementById('dashMargin').textContent = margin.toFixed(1) + '%';
+
+  const barPct = totalRevenue > 0 ? Math.max(0, Math.min(100, (netProfit/totalRevenue)*100)) : 0;
+  document.getElementById('barFill').style.width = (netProfit >= 0 ? barPct : 0) + '%';
+
+  document.getElementById('clientCountLabel').textContent = DATA.clients.length + ' active client' + (DATA.clients.length===1?'':'s');
+
+  const teamNote = document.getElementById('teamNote');
+  if(totalRevenue === 0 && costsTotal === 0){
+    teamNote.innerHTML = '💡 <b>Naye teammate ke liye budget:</b> Add karo clients aur costs upar, phir yahan dikhega ki tum kitna kisi ko monthly de sakte ho — bina apna profit khoye.';
+  } else if(netProfit <= 0){
+    teamNote.innerHTML = '⚠️ <b>Abhi loss/break-even mein ho:</b> Naya teammate hire karne se pehle revenue badhao ya costs kam karo. Abhi extra salary ka risk mat lo.';
+  } else {
+    const safeToPay = netProfit * 0.4;
+    teamNote.innerHTML = `💡 <b>Naye teammate ke liye safe budget:</b> Tum abhi tak <b class="num">${fmtMoney(safeToPay)}</b>/month kisi naye team member ko de sakte ho, bina apna profit margin risky kiye (40% profit reserve rakha gaya hai calculation mein).`;
+  }
+}
+
+function calcPricing(){
+  const teammate = parseAmount(document.getElementById('pTeammate').value);
+  const ownTime = parseAmount(document.getElementById('pOwnTime').value);
+  const tools = parseAmount(document.getElementById('pTools').value);
+  const margin = parseAmount(document.getElementById('pMargin').value);
+
+  document.getElementById('pMarginVal').textContent = margin + '%';
+
+  const totalCost = teammate + ownTime + tools;
+  let finalPrice = totalCost;
+  let profitAmt = 0;
+  if(margin < 100 && totalCost > 0){
+    finalPrice = totalCost / (1 - margin/100);
+    profitAmt = finalPrice - totalCost;
+  }
+
+  document.getElementById('prCost').textContent = fmtMoney(totalCost);
+  document.getElementById('prProfit').textContent = fmtMoney(profitAmt);
+  document.getElementById('prTotal').textContent = fmtMoney(finalPrice);
+  document.getElementById('prFinal').textContent = fmtMoney(finalPrice);
+}
+
+function loadExample(){
+  document.getElementById('pTeammate').value = 4000;
+  document.getElementById('pOwnTime').value = 0;
+  document.getElementById('pTools').value = 500;
+  document.getElementById('pMargin').value = 55;
+  calcPricing();
+  const box = document.getElementById('exampleBox');
+  box.classList.add('show');
+  const pricingSection = document.querySelector('.pricing-section');
+  window.scrollTo({ top: pricingSection.offsetTop - 20, behavior: 'smooth' });
+}
+
+function calculateNow(){
+  renderDashboard();
+  calcPricing();
+  const btn = document.querySelector('.calc-now-btn');
+  if(btn){
+    btn.textContent = '✅ Calculate Ho Gaya!';
+    btn.classList.add('flash');
+    setTimeout(() => {
+      btn.textContent = '🔄 Calculate Karo';
+      btn.classList.remove('flash');
+    }, 1200);
+  }
+  window.scrollTo({ top: document.querySelector('.dashboard').offsetTop - 20, behavior: 'smooth' });
+}
+
+let resetConfirming = false;
+let resetTimeout = null;
+
+function resetAll(){
+  const btn = document.querySelector('.reset-link');
+  if(!resetConfirming){
+    resetConfirming = true;
+    if(btn){
+      btn.textContent = '⚠️ Pakka? Dobara dabao (3 sec)';
+      btn.style.color = '#F87171';
+    }
+    resetTimeout = setTimeout(() => {
+      resetConfirming = false;
+      if(btn){
+        btn.textContent = '🗑️ Sab Data Reset Karo';
+        btn.style.color = '';
+      }
+    }, 3000);
+    return;
+  }
+
+  // Second tap within 3 seconds — actually reset
+  clearTimeout(resetTimeout);
+  resetConfirming = false;
+
+  DATA = { clients:[], income:[], costs:[] };
+  saveData();
+  renderRows('clients');
+  renderRows('income');
+  renderRows('costs');
+  renderDashboard();
+
+  document.getElementById('pTeammate').value = '';
+  document.getElementById('pOwnTime').value = '';
+  document.getElementById('pTools').value = '';
+  document.getElementById('pMargin').value = 30;
+  calcPricing();
+
+  if(btn){
+    btn.textContent = '✅ Sab Clear Ho Gaya!';
+    btn.style.color = '#22C55E';
+    setTimeout(() => {
+      btn.textContent = '🗑️ Sab Data Reset Karo';
+      btn.style.color = '';
+    }, 1500);
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function init(){
+  loadData();
+  renderRows('clients');
+  renderRows('income');
+  renderRows('costs');
+  renderDashboard();
+  calcPricing();
+}
+
+init();
+</script>
+</body>
+</html>
